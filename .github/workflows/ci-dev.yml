@@ -1,0 +1,68 @@
+name: CI Dev
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+
+jobs:
+  test-java-services:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [gateway, auth, policy, notification]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Run unit tests — ${{ matrix.service }}
+        working-directory: services/${{ matrix.service }}
+        run: ./mvnw test -Dspring.profiles.active=test
+      - name: Upload test report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-report-${{ matrix.service }}
+          path: services/${{ matrix.service }}/target/surefire-reports/
+
+  test-python-services:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [document, chat]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install deps — ${{ matrix.service }}
+        working-directory: services/${{ matrix.service }}
+        run: pip install -r requirements-test.txt
+      - name: Run unit tests — ${{ matrix.service }}
+        working-directory: services/${{ matrix.service }}
+        run: pytest tests/unit -v --cov=. --cov-report=xml
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          file: services/${{ matrix.service }}/coverage.xml
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint Java (Checkstyle)
+        run: |
+          for svc in gateway auth policy notification; do
+            cd services/$svc && ./mvnw checkstyle:check && cd ../..
+          done
+      - name: Lint Python (ruff)
+        run: |
+          pip install ruff
+          ruff check services/document services/chat
+      - name: Lint protos (buf)
+        uses: bufbuild/buf-action@v1
+        with:
+          workdir: ../proto

@@ -1,0 +1,62 @@
+name: CI Production
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run smoke tests against stage
+        env:
+          STAGE_URL: ${{ secrets.STAGE_API_URL }}
+          STAGE_TOKEN: ${{ secrets.STAGE_TEST_TOKEN }}
+        run: make test-smoke
+
+  tag-release:
+    needs: smoke-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag Docker images for prod
+        run: |
+          VERSION=$(cat VERSION)
+          for svc in gateway auth policy notification document chat; do
+            docker pull ghcr.io/dino-wallet/$svc:stage
+            docker tag ghcr.io/dino-wallet/$svc:stage ghcr.io/dino-wallet/$svc:$VERSION
+            docker tag ghcr.io/dino-wallet/$svc:stage ghcr.io/dino-wallet/$svc:latest
+            docker push ghcr.io/dino-wallet/$svc:$VERSION
+            docker push ghcr.io/dino-wallet/$svc:latest
+          done
+
+  deploy-prod:
+    needs: tag-release
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to k3s prod
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          script: |
+            kubectl apply -k /k8s/overlays/prod
+            kubectl rollout status deployment -n dino-prod --timeout=600s
+      - name: Notify Slack on deploy
+        uses: slackapi/slack-github-action@v1
+        with:
+          payload: '{"text":"Dino deployed to production — ${{ github.sha }}"}'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}

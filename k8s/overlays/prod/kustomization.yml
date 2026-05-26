@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dino-prod
+resources:
+  - ../../base/gateway
+  - ../../base/auth
+  - ../../base/policy
+  - ../../base/document
+  - ../../base/chat
+  - ../../base/notification
+images:
+  - name: ghcr.io/dino-wallet/gateway
+    newTag: latest
+  - name: ghcr.io/dino-wallet/auth
+    newTag: latest
+  - name: ghcr.io/dino-wallet/policy
+    newTag: latest
+  - name: ghcr.io/dino-wallet/document
+    newTag: latest
+  - name: ghcr.io/dino-wallet/chat
+    newTag: latest
+  - name: ghcr.io/dino-wallet/notification
+    newTag: latest
