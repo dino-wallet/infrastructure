@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: api-gateway
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 40MB
+
+server:
+  port: ${HTTP_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+grpc:
+  client:
+    auth-service:
+      address: ${AUTH_SERVICE_GRPC:static://localhost:9081}
+      negotiation-type: plaintext
+    document-service:
+      address: ${DOCUMENT_SERVICE_GRPC:static://localhost:9086}
+      negotiation-type: plaintext
+    policy-service:
+      address: ${POLICY_SERVICE_GRPC:static://localhost:9082}
+      negotiation-type: plaintext
+    chat-service:
+      address: ${CHAT_SERVICE_GRPC:static://localhost:9087}
+      negotiation-type: plaintext
+
+jwt:
+  secret: ${JWT_SECRET}
+
+google:
+  client-id: ${GOOGLE_CLIENT_ID}
+
+logging:
+  level:
+    ma.dinoinsure: ${LOG_LEVEL:INFO}

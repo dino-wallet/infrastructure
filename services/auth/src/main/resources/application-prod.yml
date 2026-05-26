@@ -1,0 +1,11 @@
+spring:
+  jpa:
+    show-sql: false
+  flyway:
+    enabled: true
+
+logging:
+  level:
+    ma.dinoinsure: INFO
+  pattern:
+    console: '{"time":"%d{ISO8601}","thread":"%thread","level":"%level","logger":"%logger{36}","message":"%message"}%n'

@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/dino_policy
+    username: dino
+    password: dino_dev
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    ma.dinoinsure: DEBUG

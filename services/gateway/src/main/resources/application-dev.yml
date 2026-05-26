@@ -1,0 +1,9 @@
+jwt:
+  secret: dev-secret-key-minimum-256-bits-long-for-hmac-sha256-algorithm
+
+google:
+  client-id: dev-google-client-id
+
+logging:
+  level:
+    ma.dinoinsure: DEBUG

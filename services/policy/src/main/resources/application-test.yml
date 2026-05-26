@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5443/dino_policy_test
+    username: dino
+    password: dino_test
+  flyway:
+    enabled: true
+
+grpc:
+  server:
+    port: 0
+
+logging:
+  level:
+    ma.dinoinsure: DEBUG

@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dino_auth
+    username: dino
+    password: dino_dev
+  jpa:
+    show-sql: true
+
+jwt:
+  secret: dev-secret-key-minimum-256-bits-long-for-hmac-sha256-algorithm
+
+logging:
+  level:
+    ma.dinoinsure: DEBUG

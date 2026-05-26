@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5442/dino_auth_test
+    username: dino
+    password: dino_test
+  flyway:
+    enabled: true
+
+jwt:
+  secret: test-secret-key-minimum-256-bits-long-for-hmac-sha256-algorithm
+
+grpc:
+  server:
+    port: 0
+
+logging:
+  level:
+    ma.dinoinsure: DEBUG
